@@ -1,3 +1,6 @@
+# 0.2.33
+* Update min _owned_ttf_parser_ to `0.25.3`.
+
 # 0.2.32
 * Add `FontArc` support for no_std targets with cfg(target_has_atomic = "ptr").
 
