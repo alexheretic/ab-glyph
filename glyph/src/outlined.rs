@@ -108,13 +108,22 @@ impl OutlinedGlyph {
         use ab_glyph_rasterizer::Rasterizer;
         let h_factor = self.scale_factor.horizontal;
         let v_factor = -self.scale_factor.vertical;
-        let offset = self.glyph.position - self.px_bounds.min;
         let (w, h) = (
             self.px_bounds.width() as usize,
             self.px_bounds.height() as usize,
         );
 
-        let scale_up = |&Point { x, y }| point(x * h_factor, y * v_factor);
+        // Add the subpixel fraction before subtracting the bounds, as `Outline::px_bounds` does,
+        // so float rounding can't put a point outside of the bounds.
+        let (x_fract, y_fract) = (self.glyph.position.x.fract(), self.glyph.position.y.fract());
+        let min = self.px_bounds.min
+            - point(self.glyph.position.x.trunc(), self.glyph.position.y.trunc());
+        let to_px = |&Point { x, y }| {
+            point(
+                (x * h_factor + x_fract) - min.x,
+                (y * v_factor + y_fract) - min.y,
+            )
+        };
 
         self.outline
             .curves
@@ -122,29 +131,20 @@ impl OutlinedGlyph {
             .fold(Rasterizer::new(w, h), |mut rasterizer, curve| match curve {
                 OutlineCurve::Line(p0, p1) => {
                     // eprintln!("r.draw_line({:?}, {:?});",
-                    //     scale_up(p0) + offset, scale_up(p1) + offset);
-                    rasterizer.draw_line(scale_up(p0) + offset, scale_up(p1) + offset);
+                    //     to_px(p0), to_px(p1));
+                    rasterizer.draw_line(to_px(p0), to_px(p1));
                     rasterizer
                 }
                 OutlineCurve::Quad(p0, p1, p2) => {
                     // eprintln!("r.draw_quad({:?}, {:?}, {:?});",
-                    //     scale_up(p0) + offset, scale_up(p1) + offset, scale_up(p2) + offset);
-                    rasterizer.draw_quad(
-                        scale_up(p0) + offset,
-                        scale_up(p1) + offset,
-                        scale_up(p2) + offset,
-                    );
+                    //     to_px(p0), to_px(p1), to_px(p2));
+                    rasterizer.draw_quad(to_px(p0), to_px(p1), to_px(p2));
                     rasterizer
                 }
                 OutlineCurve::Cubic(p0, p1, p2, p3) => {
                     // eprintln!("r.draw_cubic({:?}, {:?}, {:?}, {:?});",
-                    //     scale_up(p0) + offset, scale_up(p1) + offset, scale_up(p2) + offset, scale_up(p3) + offset);
-                    rasterizer.draw_cubic(
-                        scale_up(p0) + offset,
-                        scale_up(p1) + offset,
-                        scale_up(p2) + offset,
-                        scale_up(p3) + offset,
-                    );
+                    //     to_px(p0), to_px(p1), to_px(p2), to_px(p3));
+                    rasterizer.draw_cubic(to_px(p0), to_px(p1), to_px(p2), to_px(p3));
                     rasterizer
                 }
             })

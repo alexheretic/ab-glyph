@@ -33,7 +33,7 @@ fn bench_layout_and_draw(c: &mut Criterion) {
         });
 
         // sanity check that work has been done
-        assert_relative_eq!(coverage_sum, 6073.028);
+        assert_relative_eq!(coverage_sum, 6073.03);
     });
 
     c.bench_function("layout & draw (exo2-ttf)", |b| {
