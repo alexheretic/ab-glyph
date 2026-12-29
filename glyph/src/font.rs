@@ -221,6 +221,24 @@ pub trait Font {
     /// used to select between multiple possible images (if present); the returned image will
     /// likely not match this value, requiring you to scale it to match the target resolution.
     /// To get the largest image use `u16::MAX`.
+    ///
+    /// # Example
+    /// ```
+    /// # use ab_glyph::{Font, FontRef, GlyphImageFormat};
+    /// # fn main() -> Result<(), ab_glyph::InvalidFont> {
+    /// let font = FontRef::try_from_slice(include_bytes!("../../dev/fonts/square.ttf"))?;
+    /// let id = font.glyph_id('■');
+    /// if let Some(image) = font.glyph_raster_image2(id, 3) {
+    ///     // The font provides 2 and 4 ppem strikes. Scale the selected one to fit.
+    ///     let scale = 3.0 / f32::from(image.pixels_per_em);
+    ///     assert_eq!(scale, 0.75);
+    ///     if let GlyphImageFormat::Png = image.format {
+    ///         // Pass these encoded bytes to a PNG decoder before drawing.
+    ///         assert!(image.data.starts_with(b"\x89PNG"));
+    ///     }
+    /// }
+    /// # Ok(()) }
+    /// ```
     fn glyph_raster_image2(&self, id: GlyphId, pixel_size: u16) -> Option<v2::GlyphImage<'_>>;
 
     /// Returns raw SVG data of a range of glyphs which includes this one.
