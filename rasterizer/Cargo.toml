@@ -20,3 +20,8 @@ libm = { version = "0.2.1", optional = true }
 default = ["std"]
 # Activates usage of std.
 std = []
+
+[lints.cargo]
+# `libm` is only used with the exclusive `libm` feature (no `std`), so it
+# appears unused when `--all-features` activates `std` too.
+unused_dependencies = "allow"
